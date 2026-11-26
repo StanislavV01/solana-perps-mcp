@@ -7,9 +7,11 @@
 pub mod codec;
 pub mod drift;
 pub mod json;
+pub mod mcp;
 pub mod risk;
 pub mod rpc;
 pub mod source;
+pub mod tools;
 
 use std::fmt;
 
