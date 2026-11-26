@@ -1,0 +1,18 @@
+[package]
+name = "solana-perps-mcp"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "MCP server that gives AI agents risk-aware, read-only eyes on Solana perps: positions, margin, liquidation prices and what-if simulation."
+license = "MIT"
+repository = "https://github.com/StanislavV01/solana-perps-mcp"
+keywords = ["solana", "mcp", "perps", "drift", "ai-agents"]
+categories = ["command-line-utilities", "finance"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
