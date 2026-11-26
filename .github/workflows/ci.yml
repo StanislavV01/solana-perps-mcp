@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  # protocol-v2 commit the generated layout and fixtures were checked against
+  DRIFT_REF: 13e8e9b8d614f3b62e3a65a8c372c819e6529aeb
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - name: End-to-end over JSON-RPC (curl transport against a local mock RPC)
+        run: |
+          cargo build --release
+          python3 tools/mock_rpc.py tests/fixtures/swift 8899 &
+          sleep 1
+          out=$(./target/release/solana-perps-mcp --rpc http://127.0.0.1:8899 account 7hMwrCyX6okcJT31A1Nc4QZ25SBouFa7mKwZcrRcyjcc)
+          echo "$out" | head -20
+          echo "$out" | grep -q '"health_pct": 42'
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | ./target/release/solana-perps-mcp --rpc http://127.0.0.1:8899 serve | tee /dev/stderr | grep -q '"stress_test"'
+
+  layout:
+    name: Layout matches Drift IDL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the Drift IDL
+        run: |
+          git init -q drift && cd drift
+          git remote add origin https://github.com/drift-labs/protocol-v2
+          git fetch -q --depth 1 origin "$DRIFT_REF"
+          git checkout -q FETCH_HEAD -- sdk/src/idl/drift.json
+      - run: python3 tools/gen_layout.py drift/sdk/src/idl/drift.json | diff -u src/drift/layout.rs -
