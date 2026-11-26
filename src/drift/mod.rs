@@ -3,6 +3,7 @@
 pub mod accounts;
 #[rustfmt::skip]
 pub mod layout;
+pub mod math;
 
 use crate::codec::Pubkey;
 
