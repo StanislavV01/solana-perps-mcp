@@ -5,6 +5,7 @@
 //! MCP server speaks JSON-RPC 2.0 over stdio.
 
 pub mod codec;
+pub mod drift;
 pub mod json;
 
 use std::fmt;
