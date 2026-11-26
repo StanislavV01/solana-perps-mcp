@@ -8,6 +8,8 @@ pub mod codec;
 pub mod drift;
 pub mod json;
 pub mod risk;
+pub mod rpc;
+pub mod source;
 
 use std::fmt;
 
